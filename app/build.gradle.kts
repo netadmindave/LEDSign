@@ -16,23 +16,23 @@ android {
         versionName = "1.4"
     }
 
-    // One fixed key for every build so new APKs install over old ones (debug-grade key, standard password).
+    // Release key lives in the SIGNING_KEYSTORE_B64 / SIGNING_PASSWORD Actions secrets, never in git.
+    // Locally: export SIGNING_KEYSTORE=/path/to/release.jks and SIGNING_PASSWORD=... before assembleRelease.
     signingConfigs {
-        create("stable") {
-            storeFile = file("ledsign-debug.jks")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        create("release") {
+            storeFile = file(System.getenv("SIGNING_KEYSTORE") ?: "release.jks")
+            storePassword = System.getenv("SIGNING_PASSWORD")
+            keyAlias = "ledsign"
+            keyPassword = System.getenv("SIGNING_PASSWORD")
         }
     }
 
     buildTypes {
-        debug { signingConfig = signingConfigs.getByName("stable") }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("stable")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
